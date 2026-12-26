@@ -188,6 +188,44 @@
     .orb-blue { background: radial-gradient(circle at 50% 35%, #38bdf8 0%, #0284c7 55%, #0c4a6e 100%); }
     .orb-red  { background: radial-gradient(circle at 50% 35%, #f87171 0%, #dc2626 55%, #7f1d1d 100%); }
     .orb-slate { background: radial-gradient(circle at 50% 35%, #94a3b8 0%, #475569 55%, #0f172a 100%); }
+    .orb-amber { background: radial-gradient(circle at 50% 35%, #f59e0b 0%, #b45309 55%, #78350f 100%); }
+
+    /* Help modal */
+    .help-rule-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(113, 113, 122, 0.55);
+    }
+    .help-rule-badge {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 900;
+      font-size: 12px;
+      color: #fff;
+      box-shadow: inset 0 1px 2px rgba(255,255,255,0.4), 0 2px 4px rgba(0,0,0,0.5);
+    }
+    .help-modal-card {
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    @media (max-width: 600px) {
+      .top-chrome-bar { gap: 6px; padding: 5px 8px; }
+      .hud-pill { min-width: 60px; padding: 2px 7px; gap: 4px; }
+      .chrome-orb-btn { width: 34px; height: 34px; font-size: 15px; }
+      .chrome-pill-btn { height: 34px; padding: 0 10px; font-size: 11px; }
+    }
 
     /* Chrome pill button for New Game in top bar */
     .chrome-pill-btn {
@@ -610,7 +648,7 @@
 </head>
 <body>
   <div class="table-stage" id="appStage">
-    <!-- ==================== TOP CHROME BAR (NO HELP BUTTON) ==================== -->
+    <!-- ==================== TOP CHROME BAR ==================== -->
     <header class="top-chrome-bar">
       <!-- Left: Score + Round badges -->
       <div class="flex items-center gap-2 shrink-0">
@@ -632,8 +670,11 @@
         </div>
       </div>
 
-      <!-- Right: Mute + Fullscreen + New Game -->
+      <!-- Right: Help + Mute + Fullscreen + New Game -->
       <div class="flex items-center gap-2 shrink-0">
+        <button id="btnHelp" class="chrome-orb-btn orb-amber font-arcade" title="How to Play" aria-label="How to Play">
+          <span class="relative z-10 leading-none drop-shadow">?</span>
+        </button>
         <button id="btnMute" class="chrome-orb-btn orb-slate" title="Toggle Sound" aria-label="Toggle Sound">
           <svg id="iconSoundOn" viewBox="0 0 24 24" class="w-4 h-4 relative z-10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
@@ -779,6 +820,63 @@
 
       <button id="btnPlayAgain" type="button" class="w-full py-3 rounded-xl bg-gradient-to-b from-emerald-500 to-emerald-700 hover:from-emerald-400 hover:to-emerald-600 text-white font-arcade font-black text-lg tracking-wider border-2 border-emerald-200 shadow-lg active:scale-95 transition-transform cursor-pointer">
         PLAY AGAIN
+      </button>
+    </div>
+  </div>
+
+  <!-- How to Play Instructions Modal -->
+  <div id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="help-modal-card relative w-full max-w-md rounded-2xl border-4 border-stone-300 bg-gradient-to-b from-zinc-800 to-zinc-950 p-4 sm:p-5 text-center shadow-2xl">
+      <button id="btnCloseHelpX" type="button" aria-label="Close instructions" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-zinc-800 hover:bg-zinc-700 border border-zinc-500 text-stone-200 font-bold text-lg leading-none flex items-center justify-center cursor-pointer transition-colors">
+        &times;
+      </button>
+      <div class="inline-block px-3 py-0.5 rounded-full bg-amber-500/20 border border-amber-400 text-amber-300 font-arcade text-[11px] uppercase tracking-widest mb-1.5">
+        How to Play
+      </div>
+      <h2 id="helpModalTitle" class="font-arcade text-2xl sm:text-3xl font-black text-white mb-1">11s Quick Rules</h2>
+      <p class="text-[11px] text-stone-300 mb-3">Timer pauses while this guide is open.</p>
+
+      <div class="space-y-2 mb-3">
+        <div class="help-rule-row">
+          <div class="help-rule-badge" style="background: linear-gradient(180deg, #38bdf8, #0284c7);">1</div>
+          <div class="text-xs leading-snug text-stone-200">
+            <span class="font-arcade font-black text-sky-300 uppercase">Make 11:</span>
+            Tap bright (unlocked) balls that add up to <strong class="text-white">11</strong>. Dimmed balls unlock once the balls below them clear. Tap a selected ball to deselect.
+          </div>
+        </div>
+        <div class="help-rule-row">
+          <div class="help-rule-badge" style="background: linear-gradient(180deg, #f87171, #dc2626);">2</div>
+          <div class="text-xs leading-snug text-stone-200">
+            <span class="font-arcade font-black text-red-300 uppercase">Don't Bust:</span>
+            The center circle shows your sum. Going over 11 cancels your pick and resets your combo.
+          </div>
+        </div>
+        <div class="help-rule-row">
+          <div class="help-rule-badge" style="background: linear-gradient(180deg, #c084fc, #7e22ce);">W</div>
+          <div class="text-xs leading-snug text-stone-200">
+            <span class="font-arcade font-black text-purple-300 uppercase">WILD Ball:</span>
+            Select ball(s) under 11, then tap <strong class="text-white">WILD</strong> to instantly complete 11. Clear a cluster to earn it back.
+          </div>
+        </div>
+        <div class="help-rule-row">
+          <div class="help-rule-badge" style="background: linear-gradient(180deg, #4ade80, #15803d);">+</div>
+          <div class="text-xs leading-snug text-stone-200">
+            <span class="font-arcade font-black text-emerald-300 uppercase">NEXT &amp; Bank:</span>
+            <strong class="text-white">NEXT</strong> deals a new cue ball (<span class="text-amber-300">-25 pts</span>, resets combo). Use <strong class="text-white">TAKE SCORE</strong> anytime to bank your score.
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-xl bg-black/55 border border-zinc-700/80 px-3 py-2 mb-3.5 text-[11px] text-stone-300 flex flex-wrap justify-center gap-x-3 gap-y-1 font-arcade">
+        <span>Match <strong class="text-amber-300">150</strong></span>
+        <span>3+ Balls <strong class="text-amber-300">+100/ea</strong></span>
+        <span>Combo <strong class="text-amber-300">+50/x</strong></span>
+        <span>Cluster <strong class="text-emerald-300">+300</strong></span>
+        <span>Round <strong class="text-emerald-300">+1,000 + 25/s</strong></span>
+      </div>
+
+      <button id="btnCloseHelp" type="button" class="w-full py-2.5 rounded-xl bg-gradient-to-b from-amber-400 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-zinc-950 font-arcade font-black text-base tracking-wider border-2 border-amber-200 shadow-lg active:scale-95 transition-transform cursor-pointer">
+        GOT IT
       </button>
     </div>
   </div>
@@ -979,6 +1077,10 @@
       const nextCountEl = document.getElementById('nextCount');
       const btnTakeScore = document.getElementById('btnTakeScore');
       const btnMute = document.getElementById('btnMute');
+      const btnHelp = document.getElementById('btnHelp');
+      const helpModal = document.getElementById('helpModal');
+      const btnCloseHelp = document.getElementById('btnCloseHelp');
+      const btnCloseHelpX = document.getElementById('btnCloseHelpX');
       const iconSoundOn = document.getElementById('iconSoundOn');
       const iconSoundOff = document.getElementById('iconSoundOff');
       const btnFullscreen = document.getElementById('btnFullscreen');
@@ -1015,6 +1117,7 @@
         combo: 0,
         timeLeft: ROUND_SECONDS,
         timerId: null,
+        paused: false,
         busy: false,
         gameOver: false
       };
@@ -1408,6 +1511,20 @@
         renderBoard();
       }
 
+      function openHelp() {
+        if (!helpModal.classList.contains('hidden')) return;
+        sfx.clack();
+        state.paused = true;
+        helpModal.classList.remove('hidden');
+      }
+
+      function closeHelp() {
+        if (helpModal.classList.contains('hidden')) return;
+        sfx.clack();
+        helpModal.classList.add('hidden');
+        state.paused = false;
+      }
+
       function startGame() {
         if (state.timerId) clearInterval(state.timerId);
         state.score = 0;
@@ -1415,13 +1532,15 @@
         state.round = 1;
         state.nextCount = INITIAL_NEXT_COUNT;
         state.timeLeft = ROUND_SECONDS;
+        state.paused = false;
         state.busy = false;
         state.gameOver = false;
         modalOverlay.classList.add('hidden');
+        helpModal.classList.add('hidden');
         initRack();
 
         state.timerId = setInterval(() => {
-          if (state.gameOver) return;
+          if (state.gameOver || state.paused) return;
           state.timeLeft -= 1;
           updateHUD();
           if (state.timeLeft <= 10 && state.timeLeft > 0) {
@@ -1435,8 +1554,10 @@
 
       function endGame(title, msg) {
         state.gameOver = true;
+        state.paused = false;
         state.pendingTop5Saved = false;
         if (state.timerId) clearInterval(state.timerId);
+        helpModal.classList.add('hidden');
         saveScore(false);
         modalTitle.textContent = title;
         modalMsg.textContent = msg;
@@ -1514,14 +1635,32 @@
       document.addEventListener('fullscreenchange', updateFullscreenIcons);
       document.addEventListener('webkitfullscreenchange', updateFullscreenIcons);
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && appStage.classList.contains('is-expanded-fs')) {
-          toggleExpandedFS(false);
+        if (e.key === 'Escape') {
+          if (!helpModal.classList.contains('hidden')) {
+            closeHelp();
+            return;
+          }
+          if (appStage.classList.contains('is-expanded-fs')) {
+            toggleExpandedFS(false);
+          }
         }
       });
 
       // ============================================================
       // WIRE CONTROLS & START IMMEDIATELY
       // ============================================================
+      btnHelp.addEventListener('click', () => {
+        if (!helpModal.classList.contains('hidden')) {
+          closeHelp();
+        } else {
+          openHelp();
+        }
+      });
+      btnCloseHelp.addEventListener('click', closeHelp);
+      btnCloseHelpX.addEventListener('click', closeHelp);
+      helpModal.addEventListener('click', (e) => {
+        if (e.target === helpModal) closeHelp();
+      });
       btnWild.addEventListener('click', onWildClick);
       btnNext.addEventListener('click', onNextClick);
       btnTakeScore.addEventListener('click', () => {
